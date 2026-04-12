@@ -10,7 +10,7 @@ import random
 # Create DB tables
 models.Base.metadata.create_all(bind=engine)
 
-BASE_URL = "https://dy.ceal.in/"
+BASE_URL = "http://localhost:8000/"
 
 app = FastAPI()
 
@@ -40,7 +40,7 @@ def generate_code(length=6):
 
 # Create short URL
 @app.post("/shorten")
-def shorten_url(url: str, alias: str = None):
+def shorten_url(url: str, alias: str = None, base_url: str = None):
     db: Session = SessionLocal()
 
     # If alias provided
@@ -61,13 +61,15 @@ def shorten_url(url: str, alias: str = None):
     db.commit()
     db.refresh(new_url)
 
+    # Use provided base_url or default
+    final_base = base_url if base_url is not None else BASE_URL
     return {
-        "short_url": f"{BASE_URL}{code}"
+        "short_url": f"{final_base}{code}"
     }
 
 
 # Redirect endpoint
-@app.get("/{code}")
+@app.get("/{code:path}")
 def redirect_url(code: str):
     db: Session = SessionLocal()
 
