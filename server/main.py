@@ -10,6 +10,8 @@ import random
 # Create DB tables
 models.Base.metadata.create_all(bind=engine)
 
+BASE_URL = "https://dy.ceal.in/"
+
 app = FastAPI()
 
 app.add_middleware(
@@ -60,7 +62,7 @@ def shorten_url(url: str, alias: str = None):
     db.refresh(new_url)
 
     return {
-        "short_url": f"http://localhost:8000/{code}"
+        "short_url": f"{BASE_URL}{code}"
     }
 
 
